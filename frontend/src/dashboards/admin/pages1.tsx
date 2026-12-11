@@ -70,6 +70,7 @@ export function StudentsPage() {
 
 export function ReportsPage() {
   const reps = useReports(); const [sel, setSel] = useState<Report | null>(null); const [f, setF] = useState(''); const [note, setNote] = useState('')
+  const [ai, setAi] = useState<Awaited<ReturnType<typeof api.classifyReport>> | null>(null); const [aiBusy, setAiBusy] = useState(false); const [aiError, setAiError] = useState('')
   const upd = useAct(api.updateReport, 'Report updated.')
   const list = (reps.data ?? []).filter(r => !f || r.status === f)
   const move = async (r: Report, s: ReportStatus) => { await upd.mutateAsync([r.id, s, note || undefined]); setSel(null); setNote('') }
@@ -82,10 +83,13 @@ export function ReportsPage() {
           <tr key={r.id}><Td><div className="font-medium">{r.title}</div>{r.duplicateOf && <Badge tone="amber">Possible duplicate</Badge>}</Td><Td>{r.category}</Td><Td>{r.reporterName}</Td><Td>{fmtDate(r.createdAt)}</Td><Td><StatusBadge status={r.status} /></Td>
             <Td className="text-right"><Button size="sm" variant="outline" onClick={() => { setSel(r); setNote('') }}>Review</Button></Td></tr>))}</Table>)}</Async></Card>
       {sel && (() => { const cur = reps.data?.find(r => r.id === sel.id) ?? sel; const next = api.REPORT_TRANSITIONS[cur.status]; return (
-        <Modal open onOpenChange={o => !o && setSel(null)} wide title={cur.title} description={`${cur.category} · ${cur.locationLabel}`}>
+        <Modal open onOpenChange={o => { if (!o) { setSel(null); setAi(null); setAiError('') } }} wide title={cur.title} description={`${cur.category} · ${cur.locationLabel}`}>
           <div className="grid gap-4 sm:grid-cols-2"><img src={cur.image} alt={cur.title} className="h-48 w-full rounded-xl object-cover" />
             <div className="space-y-2 text-sm"><StatusBadge status={cur.status} /><p>{cur.description}</p><p className="text-muted">Reported by {cur.reporterName} on {fmtDate(cur.createdAt)}</p>
-              {cur.duplicateOf && <p className="rounded-lg bg-amber-50 p-2 text-amber-800">AI-style suggestion: similar to an earlier open report. Check before accepting — you make the final call.</p>}</div></div>
+              {cur.duplicateOf && <p className="rounded-lg bg-amber-50 p-2 text-amber-800">Similar open report found. Check before accepting — you make the final call.</p>}
+              {api.isBackendConfigured && <div><Button size="sm" variant="outline" disabled={aiBusy} onClick={async () => { setAiBusy(true); setAiError(''); try { setAi(await api.classifyReport(cur.id)) } catch (error) { setAiError((error as Error).message) } finally { setAiBusy(false) } }}>{aiBusy ? 'Checking…' : 'Get category suggestion'}</Button>
+                {ai && <p className="mt-2 rounded-lg bg-sky-50 p-2 text-sky-900">{ai.recommendedCategory ? `Text check suggests “${ai.recommendedCategory}” (${Math.round(ai.confidence * 100)}% heuristic confidence).` : 'No category suggestion from the report text.'} This is advisory; you make the final decision.</p>}
+                {aiError && <p role="alert" className="mt-2 text-red-700">{aiError}</p>}</div>}</div></div>
           {next.length > 0 ? <><div className="mt-4"><Textarea aria-label="Note to student" placeholder="Optional note to the reporter" value={note} onChange={e => setNote(e.target.value)} /></div>
             <div className="mt-4 flex flex-wrap justify-end gap-2">{next.map(s => <Button key={s} variant={s === 'rejected' ? 'danger' : 'primary'} disabled={upd.isPending} onClick={() => move(cur, s)}>{s === 'resolved' ? 'Mark resolved' : s === 'rejected' ? 'Reject' : `Move to ${s.replace('_', ' ')}`}</Button>)}</div></>
             : <p className="mt-4 text-sm text-muted">This report is closed.</p>}

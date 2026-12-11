@@ -33,6 +33,7 @@ export interface Evidence {
   id: string; activityId: string; collegeId: string; activityTitle: string; submittedBy: string; submittedAt: string
   status: EvidenceStatus; before: string; during: string; after: string; description: string
   participants: { studentId: string; name: string; attended: boolean; approved: boolean }[]; reviewerNote?: string
+  visualSimilarity?: number | null; aiRecommendation?: string
 }
 export interface PointTx { id: string; studentId: string; delta: number; reason: string; at: string; activityId?: string }
 export interface Badge { id: string; name: string; description: string; threshold: number; icon: string }

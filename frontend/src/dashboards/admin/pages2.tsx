@@ -36,6 +36,7 @@ function ReviewModal({ e, onClose }: { e: Evidence; onClose: () => void }) {
         <figure key={k}><img src={e[k]} alt={`${k} evidence`} className="h-32 w-full rounded-xl object-cover" /><figcaption className="mt-1 text-center text-xs capitalize text-muted">{k}</figcaption></figure>))}</div>
       <p className="mt-4 rounded-lg bg-surface p-3 text-sm">{e.description}</p>
       <p className="mt-3 flex items-start gap-2 rounded-lg bg-sky-50 p-3 text-xs text-sky-800"><Info className="mt-0.5 h-4 w-4 shrink-0" />Automated image checks are only suggestions. Points and certificates are issued solely to participants you approve below.</p>
+      {e.aiRecommendation && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Visual review suggestion{e.visualSimilarity !== null && e.visualSimilarity !== undefined ? ` (${e.visualSimilarity}% similarity)` : ''}: {e.aiRecommendation}</p>}
       <fieldset className="mt-4"><legend className="mb-2 text-sm font-medium">Participants</legend>
         <div className="divide-y divide-line rounded-xl border border-line">{e.participants.map(p => (
           <label key={p.studentId} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
@@ -97,9 +98,9 @@ export function AcademicPage() {
       <p className="mb-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><Info className="mt-0.5 h-4 w-4 shrink-0" />Approval here only records recognition. It does not change subject attendance or award academic credits — that stays with your institution's own process.</p>
       <Card><Async query={acad} empty={{ title: 'No records' }}>{rows => (
         <Table head={<><Th>Student</Th><Th>Sem</Th><Th className="w-56">Verified hours</Th><Th>Status</Th><Th /></>}>{rows.map(r => (
-          <tr key={r.studentId}><Td><div className="font-medium">{r.name}</div><div className="font-mono text-xs text-muted">{r.usn}</div></Td><Td>{r.semester}</Td>
+          <tr key={`${r.studentId}-${r.semester}`}><Td><div className="font-medium">{r.name}</div><div className="font-mono text-xs text-muted">{r.usn}</div></Td><Td>{r.semester}</Td>
             <Td><div className="flex items-center gap-2"><Progress value={r.hours / r.required * 100} className="flex-1" /><span className="text-xs tabular-nums">{r.hours}/{r.required}</span></div></Td><Td><StatusBadge status={r.status} /></Td>
-            <Td className="text-right">{r.status === 'eligible' && <Button size="sm" disabled={approve.isPending} onClick={() => approve.mutate([r.studentId])}>Approve</Button>}</Td></tr>))}</Table>)}</Async></Card>
+            <Td className="text-right">{r.status === 'eligible' && <Button size="sm" disabled={approve.isPending} onClick={() => approve.mutate([r.studentId, r.semester])}>Approve</Button>}</Td></tr>))}</Table>)}</Async></Card>
       {settings.data && <p className="mt-3 text-xs text-muted">Required verified hours per semester: {settings.data.requiredHours} (change in College settings).</p>}
     </>
   )

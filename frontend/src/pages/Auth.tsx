@@ -46,14 +46,14 @@ export function Login() {
         <Button className="w-full" disabled={f.formState.isSubmitting}>{f.formState.isSubmitting ? 'Signing in…' : 'Sign in'}</Button>
         <div className="flex justify-between text-sm"><Link to="/forgot-password" className="text-brand-700 hover:underline">Forgot password?</Link><Link to="/register" className="text-brand-700 hover:underline">Create account</Link></div>
       </form>
-      <Card className="mt-8 p-4">
+      {!api.isBackendConfigured && <Card className="mt-8 p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted">Demo accounts (mock data)</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button type="button" size="sm" variant="soft" onClick={() => demo('ananya@git.edu.in', 'student123')}>Student</Button>
           <Button type="button" size="sm" variant="soft" onClick={() => demo('admin@git.edu.in', 'college123')}>College admin</Button>
           <Button type="button" size="sm" variant="soft" onClick={() => demo('super@civiccare.org', 'super123')}>Super admin</Button>
         </div>
-      </Card>
+      </Card>}
     </Shell>
   )
 }
@@ -62,7 +62,7 @@ const regSchema = z.object({
   name: z.string().min(2, 'Enter your full name'), collegeId: z.string().min(1, 'Select your college'),
   email: z.string().email('Enter a valid email'), usn: z.string().regex(api.USN_RE, 'Format like 1GI22CS014'),
   branch: z.string().min(1, 'Select a branch'), semester: z.coerce.number().min(1).max(8),
-  password: z.string().min(8, 'At least 8 characters'), confirm: z.string(),
+  password: z.string().min(10, 'At least 10 characters'), confirm: z.string(),
 }).refine(v => v.password === v.confirm, { path: ['confirm'], message: 'Passwords do not match' })
 export function Register() {
   const cols = usePublicColleges(); const [done, setDone] = useState(false); const [err, setErr] = useState('')
