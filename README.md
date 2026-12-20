@@ -10,7 +10,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # type-check + production build
 ```
-
+ okkk
 ## Backend quick start
 
 Requires Python 3.11+ and PostgreSQL 15+ (or a Supabase PostgreSQL connection string).
