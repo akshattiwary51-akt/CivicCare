@@ -1,5 +1,6 @@
 # CivicCare — Campus Green Network
 
+
 React + Vite + TypeScript + Tailwind v4 frontend with a FastAPI backend foundation. Authentication, registration, and environmental reporting can use the backend when configured; remaining dashboard modules retain their mock data until their phases are implemented.
 
 ## Frontend
@@ -9,6 +10,7 @@ cd frontend
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # type-check + production build
+
 ```
 
 ## Backend quick start
