@@ -7,7 +7,9 @@ React + Vite + TypeScript + Tailwind v4 frontend with a FastAPI backend foundati
 
 ```bash
 cd frontend
-npm install
+npm install  
+
+
 npm run dev        # http://localhost:5173
 npm run build      # type-check + production build
 
